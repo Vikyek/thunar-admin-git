@@ -76,7 +76,7 @@ jobs:
           if [ -f Makefile ] && grep -qE '^test[[:space:]]*:' Makefile; then
             echo "Running Makefile test target..."
             make test
-          elif find . -maxdepth 4 -name '*.bats' -not -path './.git/*' | grep -q .; then
+          elif find . -maxdepth 4 -name '*.bats' -not -path './.git/*' -print -quit | grep -q .; then
             if ! command -v bats >/dev/null 2>&1; then
               sudo apt-get update -qq && sudo apt-get install -y -qq bats
             fi
@@ -84,12 +84,12 @@ jobs:
             find . -maxdepth 4 -name '*.bats' -not -path './.git/*' | sort | xargs bats
           elif [ -f Cargo.toml ]; then
             echo "Running cargo test..."
-            cargo test --locked || cargo test
+            cargo test --locked
           elif [ -f package.json ] && python3 -c "import json, sys; d = json.load(open('package.json')); s = d.get('scripts', {}).get('test', ''); sys.exit(0 if s and 'no test specified' not in s else 1)"; then
             echo "Running npm test..."
             npm ci
             npm test
-          elif [ -f pyproject.toml ] || [ -f pytest.ini ] || [ -f requirements.txt ] || find . -maxdepth 3 \( -name 'test_*.py' -o -name '*_test.py' \) | grep -q .; then
+          elif [ -f pyproject.toml ] || [ -f pytest.ini ] || [ -f requirements.txt ] || find . -maxdepth 3 \( -name 'test_*.py' -o -name '*_test.py' \) -print -quit | grep -q .; then
             if [ -f requirements.txt ]; then
               python3 -m venv .venv
               .venv/bin/pip install -r requirements.txt
