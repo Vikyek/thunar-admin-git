@@ -81,13 +81,17 @@ jobs:
               sudo apt-get update -qq && sudo apt-get install -y -qq bats
             fi
             echo "Running bats test suite..."
-            find . -maxdepth 4 -name '*.bats' -not -path './.git/*' | sort | xargs bats
+            find . -maxdepth 4 -name '*.bats' -not -path './.git/*' -print0 | sort -z | xargs -0 bats
           elif [ -f Cargo.toml ]; then
             echo "Running cargo test..."
             cargo test --locked
           elif [ -f package.json ] && python3 -c "import json, sys; d = json.load(open('package.json')); s = d.get('scripts', {}).get('test', ''); sys.exit(0 if s and 'no test specified' not in s else 1)"; then
             echo "Running npm test..."
-            npm ci
+            if [ -f package-lock.json ] || [ -f npm-shrinkwrap.json ]; then
+              npm ci
+            else
+              npm install
+            fi
             npm test
           elif [ -f pyproject.toml ] || [ -f pytest.ini ] || [ -f requirements.txt ] || find . -maxdepth 3 \( -name 'test_*.py' -o -name '*_test.py' \) -print -quit | grep -q .; then
             if [ -f requirements.txt ]; then
